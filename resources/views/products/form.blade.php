@@ -53,8 +53,12 @@
             />
 
             <div class="col-12">
-                <button class="btn btn-primary" type="submit">Guardar Producto</button>
-                <a href="{{ route('products.index') }}" class="btn btn-secondary ms-2">Cancelar</a>
+                <button class="btn btn-primary" type="submit" id="save-product-btn">
+                    <span class="btn-text">Guardar Producto</span>
+                    <span class="spinner-border spinner-border-sm d-none" role="status" aria-hidden="true"></span>
+                    <span class="processing-text d-none">Procesando...</span>
+                </button>
+                <a href="{{ route('products.index') }}" class="btn btn-secondary ms-2" id="cancel-btn">Cancelar</a>
             </div>
         </form>
     </div>
@@ -66,7 +70,7 @@
 
     @section('js')
         <script>
-            // Validación de formulario Bootstrap
+            // Validación de formulario Bootstrap y prevención de doble envío
             (function() {
                 'use strict';
 
@@ -79,29 +83,55 @@
                         if (!form.checkValidity()) {
                             event.preventDefault();
                             event.stopPropagation();
+                            form.classList.add('was-validated');
+                            return false;
+                        }
+                        
+                        // Si el formulario es válido, procedemos con la lógica de UI
+                        const submitBtn = document.getElementById('save-product-btn');
+                        const cancelBtn = document.getElementById('cancel-btn');
+                        const btnText = submitBtn.querySelector('.btn-text');
+                        const spinner = submitBtn.querySelector('.spinner-border');
+                        const processingText = submitBtn.querySelector('.processing-text');
+
+                        // Si ya se está enviando, prevenir 
+                        if (submitBtn.disabled) {
+                            event.preventDefault();
+                            return false;
                         }
 
-                        form.classList.add('was-validated')
+                        // Deshabilitar botones y mostrar loading
+                        submitBtn.disabled = true;
+                        if(cancelBtn) cancelBtn.classList.add('disabled');
+                        
+                        btnText.classList.add('d-none');
+                        spinner.classList.remove('d-none');
+                        processingText.classList.remove('d-none');
+                        
+                        form.classList.add('was-validated');
                     }, false)
                 })
-            })()
-            // @if (session()->has('errors'))
-            //     @foreach (session('errors')->all() as $error)
-            //         console.log("{{ $error }}");
-            //     @endforeach
-            // @endif
-            // Validaciones adicionales en tiempo real con jquery
-            // --------------------------------------------------
-            // $("#validationCustom01").keyup(function () {
-            //     let length = $(this).val().length;
-            //     console.log(length);
-            //     if (length > 0 && length <= 40) {
-            //         $(this).addClass("is-invalid");
-            //     } else {
-            //         $(this).removeClass("is-invalid");
-            //     }
-            // });
 
+                // Rehabilitar el botón si la página se carga desde caché (botón atrás/adelante)
+                window.addEventListener('pageshow', function(event) {
+                    if (event.persisted || performance.getEntriesByType("navigation")[0].type === "back_forward") {
+                        const submitBtn = document.getElementById('save-product-btn');
+                        const cancelBtn = document.getElementById('cancel-btn');
+                        const btnText = submitBtn.querySelector('.btn-text');
+                        const spinner = submitBtn.querySelector('.spinner-border');
+                        const processingText = submitBtn.querySelector('.processing-text');
+
+                        if (submitBtn) {
+                            submitBtn.disabled = false;
+                            if(cancelBtn) cancelBtn.classList.remove('disabled');
+                            
+                            btnText.classList.remove('d-none');
+                            spinner.classList.add('d-none');
+                            processingText.classList.add('d-none');
+                        }
+                    }
+                });
+            })()
         </script>
 
         {{-- Scripts de componentes --}}
