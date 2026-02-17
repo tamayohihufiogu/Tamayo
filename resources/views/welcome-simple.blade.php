@@ -30,7 +30,7 @@
             <h2 class="text-center mb-4">Nuestros Productos</h2>
             <div class="row">
                 @forelse($products as $product)
-                    <div class="col-md-4 mb-4">
+                    <div class="col-md-3 mb-4">
                         <div class="card h-100">
                             @if($product->image)
                                 <img src="{{ asset('storage/' . $product->image) }}" class="card-img-top" alt="{{ $product->name }}" style="height: 200px; object-fit: cover;">
@@ -51,6 +51,9 @@
                         <p>No hay productos disponibles por el momento.</p>
                     </div>
                 @endforelse
+            </div>
+            <div class="mt-4">
+                {{ $products->links() }}
             </div>
         </div>
     </div>
