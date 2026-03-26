@@ -11,12 +11,17 @@ use App\Http\Controllers\Auth\ConfirmPasswordController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\CompanyController;
+use App\Http\Controllers\CartController;
+use App\Http\Controllers\CheckoutController;
 
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\ReviewController;
 
 use App\Models\Product;
 
-Route::get("/", [ProductController::class , "welcome"])->name('welcome');
+Route::view("/", "about")->name('welcome');
+Route::get("/tienda", [ProductController::class , "welcome"])->name('tienda');
+Route::get("/producto/{id}", [ProductController::class , "showDetails"])->name('product.details');
 
 // Custom auth routes with better control
 Route::get("login", [LoginController::class , "showLoginForm"])->name("login");
@@ -60,6 +65,32 @@ Route::middleware(["auth", "security:auth"])->group(function () {
         "show",
         "update",
     ]);
+    
+    // Rutas del Carrito
+    Route::prefix('cart')->group(function () {
+        Route::get('/', [CartController::class, 'index'])->name('cart.index');
+        Route::post('/add/{product}', [CartController::class, 'add'])->name('cart.add');
+        Route::patch('/update/{id}', [CartController::class, 'update'])->name('cart.update');
+        Route::delete('/remove/{id}', [CartController::class, 'remove'])->name('cart.remove');
+    });
+
+    // Rutas de Checkout
+    Route::prefix('checkout')->group(function () {
+        Route::get('/', [CheckoutController::class, 'index'])->name('checkout.index');
+        Route::post('/stripe', [CheckoutController::class, 'processStripe'])->name('checkout.stripe');
+        Route::post('/paypal', [CheckoutController::class, 'processPayPal'])->name('checkout.paypal');
+        Route::get('/success', [CheckoutController::class, 'success'])->name('checkout.success');
+        Route::get('/cancel', [CheckoutController::class, 'cancel'])->name('checkout.cancel');
+        Route::get('/print', [CheckoutController::class, 'printReceipt'])->name('checkout.print');
+    });
+
+    // Rutas del Historial de Compras
+    Route::get('/mis-compras', [\App\Http\Controllers\OrderController::class, 'index'])->name('orders.index');
+    Route::get('/mis-compras/{order}', [\App\Http\Controllers\OrderController::class, 'show'])->name('orders.show');
+
+    // Validar comentarios
+    Route::post('/producto/{id}/review', [ReviewController::class, 'store'])->name('product.review.store');
+    
     Route::get("productos", [ProductController::class , "index"])->name(
         "productos.index",
     );

@@ -53,4 +53,12 @@ class Product extends Model
         return !empty($this->image) &&
             Storage::disk("public")->exists($this->image);
     }
+
+    /**
+     * Get the reviews for the product.
+     */
+    public function reviews()
+    {
+        return $this->hasMany(Review::class);
+    }
 }

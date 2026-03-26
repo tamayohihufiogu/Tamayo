@@ -37,7 +37,27 @@
                     </ul>
 
                     <!-- Right Side Of Navbar -->
-                    <ul class="navbar-nav ms-auto">
+                    <ul class="navbar-nav ms-auto align-items-center">
+                        <li class="nav-item me-3">
+                            <a class="nav-link fs-6" href="{{ route('welcome') }}" style="color: #8B4513; font-weight: 500;">Inicio</a>
+                        </li>
+                        <li class="nav-item me-3">
+                            <a class="nav-link fs-6" href="{{ route('tienda') }}" style="color: #8B4513; font-weight: 500;">Productos</a>
+                        </li>
+                        <li class="nav-item me-4">
+                            <a class="nav-link fs-6" href="{{ route('welcome') }}#conocenos" style="color: #8B4513; font-weight: 500;">Conócenos</a>
+                        </li>
+                        <!-- Cart Link -->
+                        <li class="nav-item me-3">
+                            <a class="nav-link d-flex align-items-center" href="{{ route('cart.index') }}">
+                                <i class="bi bi-cart3 fs-5"></i> 
+                                <span class="ms-1 d-none d-md-inline">Carrito</span>
+                                @if(Session::has('cart') && count(Session::get('cart')) > 0)
+                                    <span class="badge bg-danger rounded-pill ms-1">{{ count(Session::get('cart')) }}</span>
+                                @endif
+                            </a>
+                        </li>
+
                         <!-- Authentication Links -->
                         @guest
                             @if (Route::has('login'))
@@ -58,6 +78,9 @@
                                 </a>
 
                                 <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarDropdown">
+                                    <a class="dropdown-item" href="{{ route('orders.index') }}">
+                                        Mis Compras
+                                    </a>
                                     <a class="dropdown-item" href="{{ route('logout') }}">
                                         {{ __('Logout') }}
                                     </a>
@@ -91,8 +114,8 @@
             @endguest
 
             @auth
-                // usuarios autentificados, redireccionarlos a su home
-                if (window.location.pathname.includes('login') || window.location.pathname.includes('register')) {
+                // usuarios autentificados, redireccionarlos a su home, pero solo si están en login/register
+                if (window.location.pathname === '/login' || window.location.pathname === '/register') {
                     window.location.replace('/home');
                 }
             @endauth

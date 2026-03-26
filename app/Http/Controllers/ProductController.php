@@ -31,10 +31,48 @@ class ProductController extends Controller
         ]);
     }
 
-    public function welcome()
+    public function welcome(Request $request)
     {
-        $products = Product::paginate(20);
+        $query = Product::query();
+
+        if ($request->filled('search')) {
+            $search = $request->input('search');
+            $query->where('name', 'like', "%{$search}%")
+                  ->orWhere('description', 'like', "%{$search}%");
+        }
+
+        if ($request->filled('sort')) {
+            switch ($request->input('sort')) {
+                case 'price_asc':
+                    $query->orderBy('price', 'asc');
+                    break;
+                case 'price_desc':
+                    $query->orderBy('price', 'desc');
+                    break;
+                case 'name_asc':
+                    $query->orderBy('name', 'asc');
+                    break;
+                case 'name_desc':
+                    $query->orderBy('name', 'desc');
+                    break;
+                default:
+                    $query->orderBy('id', 'desc');
+                    break;
+            }
+        } else {
+            $query->orderBy('id', 'desc');
+        }
+
+        // Paginación 4x4 (16 productos)
+        $products = $query->paginate(16)->withQueryString();
+        
         return view("welcome-simple", compact("products"));
+    }
+
+    public function showDetails($id)
+    {
+        $product = Product::with(['reviews.user'])->findOrFail($id);
+        return view('products.details', compact('product'));
     }
 
     public function create(Request $request)
